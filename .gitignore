@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.template
+
+# deps / build
+node_modules/
+dist/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+venv/
+
+# run artifacts (evidence bundles can be large; committed demos live in examples/)
+runs/
+*.local.*
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
