@@ -309,7 +309,7 @@ export function buildReport(input: ReportInput): string {
   <main class="shell">
     <header class="topbar">
       <div class="wordmark">RECEIPTS</div>
-      <div class="topbar-center">Independent outcome verification</div>
+      <div class="topbar-center">Outcome verification</div>
       <div class="topbar-right">${escapeHtml(input.runId)}</div>
     </header>
 
