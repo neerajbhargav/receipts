@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+
 export type ReportVerdict = "verified" | "challenged" | "inconclusive";
 export type ObligationStatus = "satisfied" | "contradicted" | "missing";
 
@@ -21,6 +25,26 @@ export interface ReportInput {
   obligations: ReportObligation[];
   replayEvents: unknown[];
 }
+
+const VERDICT_COPY: Record<ReportVerdict, { gate: string; replayHeading: string }> = {
+  verified: { gate: "OUTCOME GATE / OPEN", replayHeading: "See the evidence" },
+  challenged: { gate: "OUTCOME GATE / BLOCKED", replayHeading: "See the contradiction" },
+  inconclusive: { gate: "OUTCOME GATE / BLOCKED", replayHeading: "See what was observed" },
+};
+
+// The player ships inside the report, so a receipt opens offline and does not depend on a CDN.
+const playerDist = dirname(createRequire(import.meta.url).resolve("rrweb-player"));
+const playerVersion = (
+  JSON.parse(readFileSync(join(playerDist, "..", "package.json"), "utf8")) as { version: string }
+).version;
+const playerScript = readFileSync(join(playerDist, "rrweb-player.umd.min.cjs"), "utf8").replaceAll(
+  "</script",
+  "<\\/script",
+);
+const playerStyle = readFileSync(join(playerDist, "style.css"), "utf8").replaceAll(
+  "</style",
+  "<\\/style",
+);
 
 function escapeHtml(value: string): string {
   return value
@@ -64,6 +88,7 @@ function obligationMarkup(obligation: ReportObligation): string {
 
 export function buildReport(input: ReportInput): string {
   const verdict = input.verdict.toUpperCase();
+  const copy = VERDICT_COPY[input.verdict];
   const amount = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -78,7 +103,7 @@ export function buildReport(input: ReportInput): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(input.title)} | Receipts</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/rrweb-player@2.1.1/dist/style.css">
+  <style>${playerStyle}</style>
   <style>
     :root {
       color-scheme: dark;
@@ -253,6 +278,7 @@ export function buildReport(input: ReportInput): string {
       text-align: center;
       font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    .player-empty[hidden] { display: none; }
     .replay-status { display: flex; justify-content: space-between; margin-top: 12px; color: var(--muted); font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; }
     .footer {
       display: grid;
@@ -299,7 +325,7 @@ export function buildReport(input: ReportInput): string {
         </div>
       </div>
       <aside class="verdict" data-verdict="${input.verdict}" aria-label="Verification verdict">
-        <div class="verdict-code">OUTCOME GATE / BLOCKED</div>
+        <div class="verdict-code">${copy.gate}</div>
         <h2 class="verdict-word">${verdict}</h2>
         <p class="recommendation">${escapeHtml(input.recommendation)}</p>
       </aside>
@@ -308,42 +334,46 @@ export function buildReport(input: ReportInput): string {
     <section class="proof-grid">
       <div class="proofs">
         <p class="micro-label">Success contract</p>
-        <h2 class="section-heading">What “submitted” must mean</h2>
+        <h2 class="section-heading">What must be true</h2>
         ${obligations}
       </div>
       <div class="replay">
         <p class="micro-label">Recorded execution</p>
-        <h2 class="section-heading">See the exact failure</h2>
+        <h2 class="section-heading">${copy.replayHeading}</h2>
         <div class="player-shell">
           <div id="player"></div>
           <div class="player-empty" id="player-fallback">Select a receipt to seek the replay to its evidence moment.</div>
         </div>
-        <div class="replay-status"><span id="seek-status">Replay ready</span><span>rrweb / pinned 2.1.1</span></div>
+        <div class="replay-status"><span id="seek-status">Replay ready</span><span>rrweb-player ${playerVersion}</span></div>
       </div>
     </section>
 
     <footer class="footer">
       <div><strong>Agents do not get trusted. They get verified.</strong><br>Every outcome is checked against fresh state before downstream systems can act.</div>
-      <div>Browser / Sandbox / Desktop<br>Powered by Solari</div>
+      <div>Self-contained report<br>Opens offline</div>
     </footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/rrweb-player@2.1.1/dist/index.js"></script>
+  <script>${playerScript}</script>
   <script>
     const events = ${safeJson(input.replayEvents)};
     const fallback = document.getElementById("player-fallback");
     const seekStatus = document.getElementById("seek-status");
+    // The UMD bundle exposes a module namespace, not the class itself.
+    const Player = window.rrwebPlayer && window.rrwebPlayer.Player;
     let player = null;
 
     try {
-      if (events.length > 1 && window.rrwebPlayer) {
-        player = new window.rrwebPlayer({
+      if (events.length < 2) {
+        seekStatus.textContent = "Replay has no visual frames";
+      } else if (!Player) {
+        seekStatus.textContent = "Replay player unavailable";
+      } else {
+        player = new Player({
           target: document.getElementById("player"),
           props: { events, width: 720, height: 405, autoPlay: false, showController: true },
         });
         fallback.hidden = true;
-      } else {
-        seekStatus.textContent = "Replay fixture has no visual frames";
       }
     } catch (error) {
       seekStatus.textContent = "Replay player unavailable";
