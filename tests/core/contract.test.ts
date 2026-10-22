@@ -122,6 +122,7 @@ describe("evaluateContract", () => {
     ["an empty string", ""],
     ["no timezone offset", "2026-08-31T21:14:12"],
     ["an impossible date", "2026-02-30T00:00:00Z"],
+    ["an impossible month", "2026-13-01T00:00:00Z"],
     ["a missing value", undefined],
   ])("rejects an observation whose observedAt is %s", (_label, observedAt) => {
     const observation = {

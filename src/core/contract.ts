@@ -50,8 +50,14 @@ function observedAtMs(observation: ProofObservation): number {
   const raw: unknown = observation.observedAt;
   const day = typeof raw === "string" ? ISO_INSTANT.exec(raw)?.[1] : undefined;
   // Date.parse rolls 2026-02-30 over to March, so the calendar day must round-trip too.
+  // Month 13 is an Invalid Date, whose toISOString throws a RangeError, so check it first.
+  const midnight = day ? new Date(`${day}T00:00:00Z`) : undefined;
   const ms =
-    typeof raw === "string" && day && new Date(`${day}T00:00:00Z`).toISOString().startsWith(day)
+    typeof raw === "string" &&
+    day &&
+    midnight &&
+    !Number.isNaN(midnight.getTime()) &&
+    midnight.toISOString().startsWith(day)
       ? Date.parse(raw)
       : Number.NaN;
   if (Number.isNaN(ms)) {

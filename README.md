@@ -40,7 +40,7 @@ npm ci
 npm test
 ```
 
-Expected last lines: `Test Files  4 passed (4)` and `Tests  16 passed (16)`.
+Expected last lines: `Test Files  4 passed (4)` and `Tests  17 passed (17)`.
 
 Use the gate from TypeScript:
 
