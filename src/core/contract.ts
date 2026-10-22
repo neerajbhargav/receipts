@@ -67,7 +67,9 @@ function isPresent(value: unknown): boolean {
 }
 
 function satisfies(obligation: ProofObligation, value: unknown): boolean {
-  return obligation.operator === "present" ? isPresent(value) : Object.is(value, obligation.expected);
+  return obligation.operator === "present"
+    ? isPresent(value)
+    : Object.is(value, obligation.expected);
 }
 
 const byId = (a: ProofObservation, b: ProofObservation) =>
