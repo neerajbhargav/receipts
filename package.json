@@ -13,8 +13,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "biome check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --dir tests",
+    "test:watch": "vitest --dir tests",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
