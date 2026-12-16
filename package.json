@@ -7,7 +7,11 @@
   "author": "Neeraj Bhargav <rondlanbr@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/neerajbhargav/receipts.git"
+    "url": "git+https://github.com/neerajbhargav/receipts.git"
+  },
+  "homepage": "https://github.com/neerajbhargav/receipts#readme",
+  "bugs": {
+    "url": "https://github.com/neerajbhargav/receipts/issues"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
