@@ -73,7 +73,9 @@ describe("signed run manifest", () => {
 
   it("catches reordering", () => {
     const run = sampleRun();
-    [run[1], run[2]] = [run[2]!, run[1]!];
+    const [first, second] = [run[1], run[2]];
+    if (!first || !second) throw new Error("sample run is too short");
+    [run[1], run[2]] = [second, first];
     expect(verifyRun(run).ok).toBe(false);
   });
 
@@ -103,7 +105,9 @@ describe("signed run manifest", () => {
     const run = sampleRun();
     const log = new RunLog("r");
     expect(() => log.append("input", {}, { at: "2026-12-16 15:00:00" })).toThrow(/offset/);
-    run.push({ ...run[0]!, seq: run.length });
+    const head = run[0];
+    if (!head) throw new Error("sample run is empty");
+    run.push({ ...head, seq: run.length });
     expect(verifyRun(run).ok).toBe(false);
   });
 
