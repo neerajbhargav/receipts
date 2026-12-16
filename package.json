@@ -1,21 +1,41 @@
 {
   "name": "@neerajbhargav/receipts",
-  "version": "0.1.0",
-  "description": "Outcome gate for computer-use agents: check a claimed result against fresh observations before anything downstream acts on it.",
+  "version": "0.2.0",
+  "description": "Proof for computer-use agents: a typed outcome gate plus a signed, hash-chained manifest of what each run saw and did, with a verify command.",
   "type": "module",
-  "private": true,
   "license": "MIT",
   "author": "Neeraj Bhargav <rondlanbr@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/neerajbhargav/receipts.git"
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "receipts": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "lint": "biome check .",
     "test": "vitest run --dir tests",
     "test:watch": "vitest --dir tests",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "rrweb-player": "^2.1.1"
